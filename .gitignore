@@ -1,0 +1,52 @@
+# ---- build output ----
+build/
+**/build/
+dist/
+*.o
+*.a
+*.so
+*.exe
+
+# ---- JavaScript dependencies ----
+node_modules/
+
+# ---- secrets: NEVER commit ----
+# agent data directories (device keys, PIN hashes, failure counters)
+device-data/
+custody-devices/
+*.priv
+*.key
+*.pem
+pin.hash
+pin.failures
+# recovery codes and backup keys
+*recovery*
+*.recovery
+# admin / issuer / authority keys
+keys/
+secrets/
+*_authority*
+*.secret
+.env
+.env.*
+Backend/.env
+!.env.example
+
+# ---- backend runtime data (ledger state, audit log) ----
+Backend/data/
+data/
+
+# ---- local LLM model files ----
+models/
+*.gguf
+*.bin
+*.safetensors
+
+# ---- editor / OS noise ----
+.vscode/
+.idea/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

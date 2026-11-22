@@ -1,0 +1,37 @@
+# custody signing agent configuration (key = value, # starts a comment).
+# Installed as /etc/custody/agent.conf by pi-agent/deploy/setup_pi.sh.
+# Every setting can also be given as a flag, e.g. --display console.
+
+# --- network ---
+port = 9090
+bind = 0.0.0.0
+# Dashboard origins allowed to call this device from a browser (comma separated).
+# Add your laptop's address if you open the dashboard by IP instead of localhost.
+allow_origin = http://localhost:5173, http://127.0.0.1:5173
+
+# --- identity ---
+label = alice-pi
+# If set, the device refuses to sign for any other owner_id.
+owner = alice
+
+# --- storage (key file in software mode, PIN hash, failure counter, backup.pub) ---
+data_dir = /var/lib/custody
+
+# --- hardware ---
+# pin_input: terminal (keyboard, development) | keypad (4x4 matrix on GPIO)
+pin_input = keypad
+# display: console (prints in the terminal / journal) | oled (SSD1306 on I2C)
+display = oled
+# signer: software (key file, DEV ONLY) | atecc (chip) | auto (chip if usable, else software)
+signer = auto
+
+gpio_chip = /dev/gpiochip0
+keypad_rows = 5, 6, 13, 19
+keypad_cols = 12, 16, 20, 21
+i2c_bus = /dev/i2c-1
+oled_address = 0x3C
+atecc_address = 0x60
+atecc_slot = 0
+
+# Seconds without input before a signing request is rejected.
+timeout = 60

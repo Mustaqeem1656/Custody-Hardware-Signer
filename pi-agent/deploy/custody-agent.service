@@ -1,0 +1,45 @@
+# systemd unit: starts the signing agent at boot as the unprivileged "custody" user.
+# A background service has no terminal, which is why it uses the keypad for
+# approval and PIN entry and the OLED for display.
+#
+# Install: sudo cp custody-agent.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now custody-agent
+# Logs:    journalctl -u custody-agent -f
+[Unit]
+Description=custody hardware signing agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=custody
+Group=custody
+# Only the hardware groups it needs: GPIO for the keypad, I2C for the OLED and chip.
+SupplementaryGroups=gpio i2c
+ExecStart=/opt/custody/pi_agent --config /etc/custody/agent.conf
+Restart=on-failure
+RestartSec=3
+
+# /var/lib/custody, owned by the custody user, mode 0700
+StateDirectory=custody
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening: no privilege escalation, read-only system, no access to home dirs.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+DevicePolicy=closed
+DeviceAllow=/dev/gpiochip0 rw
+DeviceAllow=/dev/i2c-1 rw
+
+[Install]
+WantedBy=multi-user.target
