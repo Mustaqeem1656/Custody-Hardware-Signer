@@ -31,3 +31,10 @@
 - Rewrote `README.md`: problem (eDIS TPIN + OTP), idea, diagram, features,
   hardware, stack, setup per terminal, data structures with complexities,
   limitations, and links to every file in `docs/`.
+
+## 2026-12-14: Dashboard regrouped into 4 tabs
+
+- `App.jsx` now has 4 tabs (Device, Trade, Portfolio, Ledger) that stack the
+  existing panel components; no component or backend code changed.
+- Overrides panel lives at the bottom of Ledger, next to the audit log.
+- Default tab is Trade; a stale saved tab name falls back to Trade.

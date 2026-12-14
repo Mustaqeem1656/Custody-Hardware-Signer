@@ -138,3 +138,4 @@ button:disabled { opacity: 0.6; cursor: default; }
   .content, .topbar { padding-left: 16px; padding-right: 16px; }
   .split { grid-template-columns: 1fr; }
 }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

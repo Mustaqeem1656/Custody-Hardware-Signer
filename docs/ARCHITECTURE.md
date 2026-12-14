@@ -138,6 +138,7 @@ Related documents:
 - **Audit:** the log, verified by the server and recomputed in the browser.
 - **Receipts:** LLM or template receipts per order.
 - **Device bar:** editable host:port per owner (saved in browser storage), with quick picks for the Pi and localhost:9090.
+- **Tab layout (2026-12-14):** the panels above are grouped into 4 sidebar tabs: Device (Devices), Trade (Orders left, Order book right), Portfolio (Holdings, Coupons, Receipts), Ledger (Merkle root and proof, Audit, Overrides). Opens on Trade.
 
 `SignedRequest.jsx` shows the exact message, a countdown for the timestamp
 window, and the keytool command to run. The browser never holds

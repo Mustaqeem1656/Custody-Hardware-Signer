@@ -19,20 +19,35 @@ function save(key, value) {
   try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
 }
 
+const NEED_OWNER = <p className="muted">Enter an owner_id in "Viewing as" to load data.</p>;
+
+// Each tab stacks existing panels; owner-scoped ones wait for an owner, global ones always show.
 const TABS = {
-  holdings: { label: 'Holdings', Component: HoldingsTab },
-  orders: { label: 'Orders', Component: OrdersTab },
-  book: { label: 'Order book', Component: OrderBookTab, global: true },
-  ledger: { label: 'Ledger', Component: LedgerTab },
-  coupons: { label: 'Coupons', Component: CouponsTab, global: true },
-  devices: { label: 'Devices', Component: DevicesTab },
-  overrides: { label: 'Overrides', Component: OverridesTab, global: true },
-  audit: { label: 'Audit', Component: AuditTab, global: true },
-  receipts: { label: 'Receipts', Component: ReceiptsTab },
+  device: { label: 'Device', render: (p) => (p.owner ? <DevicesTab {...p} /> : NEED_OWNER) },
+  trade: { label: 'Trade', render: (p) => (
+    <div className="split">
+      <div className="stack">{p.owner ? <OrdersTab {...p} /> : NEED_OWNER}</div>
+      <div className="stack"><OrderBookTab {...p} /></div>
+    </div>
+  ) },
+  portfolio: { label: 'Portfolio', render: (p) => (
+    <>
+      {p.owner ? <HoldingsTab {...p} /> : NEED_OWNER}
+      <CouponsTab {...p} />
+      {p.owner && <ReceiptsTab {...p} />}
+    </>
+  ) },
+  ledger: { label: 'Ledger', render: (p) => (
+    <>
+      {p.owner ? <LedgerTab {...p} /> : NEED_OWNER}
+      <AuditTab {...p} />
+      <OverridesTab {...p} />
+    </>
+  ) },
 };
 
 export default function App() {
-  const [tab, setTab] = useState(() => load('custody.tab', 'holdings'));
+  const [tab, setTab] = useState(() => (TABS[load('custody.tab', '')] ? load('custody.tab', '') : 'trade'));
   const [owner, setOwner] = useState(() => load('custody.owner', 'alice'));
   const [instrument, setInstrument] = useState(() => load('custody.instrument', 'BOND-A'));
   // Device address is remembered per owner, e.g. alice -> custody-pi.local:9090,
@@ -48,7 +63,7 @@ export default function App() {
   const changeOwner = (v) => { setOwner(v); save('custody.owner', v); };
   const changeInstrument = (v) => { setInstrument(v); save('custody.instrument', v); };
 
-  const { label, Component, global } = TABS[tab] || TABS.holdings;
+  const { label, render } = TABS[tab] || TABS.trade;
   const ownerId = owner.trim();
   // `??` not `||`: an empty string is a valid in-progress edit, not "unset".
   const deviceAddress = devices[ownerId] ?? DEFAULT_DEVICE;
@@ -73,18 +88,14 @@ export default function App() {
           </div>
         </header>
         <section className="content">
-          {ownerId === '' && !global ? (
-            <p className="muted">Enter an owner_id in "Viewing as" to load data.</p>
-          ) : (
-            <Component
-              owner={ownerId}
-              instrument={instrument}
-              deviceAddress={deviceAddress}
-              setInstrument={changeInstrument}
-              localRejects={localRejects}
-              addLocalReject={(o) => setLocalRejects((xs) => [o, ...xs])}
-            />
-          )}
+          {render({
+            owner: ownerId,
+            instrument,
+            deviceAddress,
+            setInstrument: changeInstrument,
+            localRejects,
+            addLocalReject: (o) => setLocalRejects((xs) => [o, ...xs]),
+          })}
         </section>
       </main>
     </div>
